@@ -491,7 +491,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { Upload, Plus, Close, Folder } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { useAccountStore } from '@/stores/account'
@@ -512,6 +512,17 @@ const activeTab = ref('tab1')
 
 // tab计数器
 let tabCounter = 1
+
+// 获取账号状态管理
+const accountStore = useAccountStore()
+
+// 加载账号列表
+onMounted(async () => {
+  const res = await http.get('/getValidAccounts', { headers: authHeaders.value })
+  if (res.data) {
+    accountStore.setAccounts(res.data)
+  }
+})
 
 // 获取应用状态管理
 const appStore = useAppStore()
@@ -577,9 +588,6 @@ const tabs = reactive([
 const accountDialogVisible = ref(false)
 const tempSelectedAccounts = ref([])
 const currentTab = ref(null)
-
-// 获取账号状态管理
-const accountStore = useAccountStore()
 
 // 根据选择的平台获取可用账号列表
 const availableAccounts = computed(() => {
